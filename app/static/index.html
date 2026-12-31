@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>知识库问答 Agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <path d="M9 7h7M9 11h5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>知识库问答 Agent</h1>
+          <p>Personal Knowledge Base</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span>文档入库</span>
+        </div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传文档">
+          <input type="file" id="fileInput" accept=".pdf,.txt,.md,.docx" multiple hidden>
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <p class="drop-title">点击或拖拽上传文档</p>
+          <p class="drop-hint">支持 PDF / Word / Markdown / TXT</p>
+        </div>
+        <div class="upload-status" id="uploadStatus" hidden></div>
+      </section>
+
+      <section class="panel docs-panel">
+        <div class="panel-header">
+          <span>知识库文档</span>
+          <button id="refreshDocs" class="icon-btn" title="刷新文档列表" aria-label="刷新文档列表">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+        </div>
+        <ul class="doc-list" id="docList"></ul>
+        <div class="empty-docs" id="emptyDocs">暂无已入库文档，先上传一份资料吧</div>
+      </section>
+
+      <div class="sidebar-footer">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">正在连接服务…</span>
+      </div>
+    </aside>
+
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div>
+          <h2>智能问答</h2>
+          <p>基于知识库内容回答，并标注引用来源</p>
+        </div>
+        <button class="new-chat-btn" id="newChatBtn">新对话</button>
+      </header>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
+              <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path>
+            </svg>
+          </div>
+          <h3>今天想了解什么？</h3>
+          <p>我会先从知识库中检索相关片段，再结合大模型生成带引用的回答。</p>
+          <div class="suggestions">
+            <button class="suggestion" data-question="自主智能体如何完成任务规划？">自主智能体如何完成任务规划？</button>
+            <button class="suggestion" data-question="总结一下自主智能体的组成">总结一下自主智能体的组成</button>
+            <button class="suggestion" data-question="RAG 的流程包括哪些步骤？">RAG 的流程包括哪些步骤？</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="composer" id="chatForm">
+        <div class="composer-box">
+          <textarea id="questionInput" rows="1" maxlength="1000" placeholder="输入你的问题，Enter 发送，Shift + Enter 换行"></textarea>
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="发送问题">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <p class="composer-tip">回答由 AI 基于知识库生成，请注意核对引用来源。</p>
+      </form>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
