@@ -1,0 +1,15 @@
+.venv/
+.git/
+.env
+.gitignore
+.python-version
+models/
+__pycache__/
+**/__pycache__/
+*.pyc
+logs/
+vector_db/
+chat_request.json
+agent_intro.txt
+test.exe
+requirements.txt

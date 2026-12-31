@@ -1,3 +1,4 @@
+import os
 import uuid
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
@@ -12,7 +13,8 @@ from qdrant_client.models import (
 from app.embedding import build_embedding
 
 COLLECTION_NAME = "personal_knowledge"
-client = QdrantClient(url="http://127.0.0.1:6333")
+QDRANT_URL = os.getenv("QDRANT_URL", "http://127.0.0.1:6333")
+client = QdrantClient(url=QDRANT_URL)
 
 
 def init_collection(vector_size):

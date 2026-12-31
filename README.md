@@ -41,6 +41,9 @@ knowledge_agent/
 ├── documents/             # 文档存放目录（含示例文档）
 ├── models/                # 本地 Embedding 模型（不提交到 Git）
 ├── .env.example           # 环境变量示例
+├── Dockerfile             # 应用镜像构建文件
+├── docker-compose.yml     # app + qdrant 一键编排
+├── requirements-docker.txt
 ├── .gitignore
 ├── pyproject.toml
 └── uv.lock
@@ -48,36 +51,11 @@ knowledge_agent/
 
 ## 快速开始
 
-### 1. 环境要求
+### 方式一：Docker Compose 一键部署（推荐）
 
-- Python 3.11+
-- [uv](https://docs.astral.sh/uv/)
-- Docker（用于启动 Qdrant）
+适合把项目交给别人直接运行，只需要本机安装好 Docker Desktop。
 
-### 2. 启动 Qdrant
-
-```bash
-docker run -d --name knowledge-qdrant -p 6333:6333 qdrant/qdrant
-```
-
-验证服务是否可用：
-
-```bash
-curl http://127.0.0.1:6333/collections
-```
-
-### 3. 准备 Embedding 模型
-
-将 `BAAI/bge-small-zh-v1.5` 模型放到 `models/bge-small-zh-v1.5` 目录。例如使用 ModelScope 下载：
-
-```bash
-pip install modelscope
-modelscope download --model BAAI/bge-small-zh-v1.5 --local_dir models/bge-small-zh-v1.5
-```
-
-也可以从 Hugging Face 获取。如果本地没有该目录，程序会尝试直接在线加载 `BAAI/bge-small-zh-v1.5`。
-
-### 4. 配置环境变量
+#### 1. 配置环境变量
 
 复制示例文件并填写模型服务配置：
 
@@ -101,7 +79,77 @@ OPENAI_MODEL=deepseek-flash
 
 任何兼容 OpenAI Chat Completions 协议的服务都可以通过修改这三个变量接入。
 
-### 5. 安装依赖并启动
+#### 2. 准备 Embedding 模型
+
+将 `BAAI/bge-small-zh-v1.5` 模型放到 `models/bge-small-zh-v1.5` 目录。例如使用 ModelScope 下载：
+
+```bash
+pip install modelscope
+modelscope download --model BAAI/bge-small-zh-v1.5 --local_dir models/bge-small-zh-v1.5
+```
+
+也可以从 Hugging Face 获取。如果本地没有该目录，容器启动时会尝试在线加载 `BAAI/bge-small-zh-v1.5`。
+
+#### 3. 一键启动
+
+```bash
+docker compose up -d --build
+```
+
+启动后会同时运行两个容器：
+
+- `app`：FastAPI 后端和 Web 前端，映射到本机 `8000` 端口
+- `qdrant`：Qdrant 向量数据库，映射到本机 `6333` 端口，数据保存在 `qdrant_data` 卷中
+
+启动完成后打开浏览器访问 <http://127.0.0.1:8000>，上传文档后即可提问。
+
+#### 4. 停止与清理
+
+```bash
+docker compose down
+```
+
+如果需要连同 Qdrant 中的向量数据一起删除：
+
+```bash
+docker compose down -v
+```
+
+如果本机 `8000` 端口已被占用，可以通过环境变量修改映射端口，例如：
+
+```bash
+APP_PORT=8001 docker compose up -d --build
+```
+
+然后访问 <http://127.0.0.1:8001>。
+
+### 方式二：本地运行（开发模式）
+
+适合修改代码时调试，前端和 FastAPI 后端在本机运行，仅 Qdrant 使用 Docker 容器。
+
+#### 1. 环境要求
+
+- Python 3.11+
+- [uv](https://docs.astral.sh/uv/)
+- Docker（用于启动 Qdrant）
+
+#### 2. 启动 Qdrant
+
+```bash
+docker run -d --name knowledge-qdrant -p 6333:6333 qdrant/qdrant
+```
+
+验证服务是否可用：
+
+```bash
+curl http://127.0.0.1:6333/collections
+```
+
+#### 3. 准备 Embedding 模型与 `.env`
+
+参考方式一完成 Embedding 模型准备和 `.env` 配置。
+
+#### 4. 安装依赖并启动
 
 ```bash
 uv sync
